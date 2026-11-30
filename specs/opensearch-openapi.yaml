@@ -71762,10 +71762,12 @@ components:
       description: The bootstrap configuration settings for the node.
       properties:
         memory_lock:
-          type: string
+          $ref: '#/components/schemas/_common___StringifiedBoolean'
           description: The memory lock setting for the bootstrap process.
-      required:
-        - memory_lock
+        serial_filter:
+          $ref: '#/components/schemas/_common___StringifiedBoolean'
+          description: The serial filter setting for the bootstrap process.
+          x-version-added: '3.8'
     nodes.info___NodeInfoClient:
       type: object
       description: The client node configuration.
@@ -71785,6 +71787,9 @@ components:
         seed_hosts:
           description: The configured seed hosts for node discovery.
           $ref: '#/components/schemas/_common___StringOrStringArray'
+        initial_state_timeout:
+          description: A timeout for connection to the cluster manager node.
+          $ref: '#/components/schemas/_common___Duration'
     nodes.info___NodeInfoHttp:
       type: object
       description: Provides HTTP connection information for the node.
@@ -72184,6 +72189,9 @@ components:
         publish_port:
           description: The port the HTTP server publishes to clients.
           $ref: '#/components/schemas/_common___StringifiedInteger'
+        cors:
+          type: object
+          description: The HTTP CORS settings.
       required:
         - type
     nodes.info___NodeInfoSettingsHttpType:
@@ -72340,6 +72348,9 @@ components:
       properties:
         type:
           $ref: '#/components/schemas/nodes.info___NodeInfoSettingsTransportType'
+        tcp:
+          type: object
+          description: The transport-layer TCP settings.
         type.default:
           type: string
           description: The default transport type.
