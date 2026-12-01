@@ -14642,6 +14642,57 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/indices.put_template___200'
+  /_tier/_cancel/{index}:
+    post:
+      operationId: indices.tier_cancel.0
+      x-operation-group: indices.tier_cancel
+      tags:
+        - Index
+      x-version-added: '3.7'
+      description: |-
+        Cancels an in-progress tiering operation on an index.
+        This is an experimental API. It requires the `opensearch.experimental.feature.writable_warm_index.enabled` feature flag.
+      parameters:
+        - $ref: '#/components/parameters/indices.tier_cancel___path.index'
+        - $ref: '#/components/parameters/indices.tier_cancel___query.cluster_manager_timeout'
+        - $ref: '#/components/parameters/indices.tier_cancel___query.timeout'
+        - $ref: '#/components/parameters/_global___query.pretty'
+        - $ref: '#/components/parameters/_global___query.human'
+        - $ref: '#/components/parameters/_global___query.error_trace'
+        - $ref: '#/components/parameters/_global___query.source'
+        - $ref: '#/components/parameters/_global___query.filter_path'
+      responses:
+        '200':
+          $ref: '#/components/responses/indices.tier_cancel___200'
+        '400':
+          $ref: '#/components/responses/indices.tier_cancel___400'
+  /_tier/all:
+    get:
+      operationId: indices.list_tier_status.0
+      x-operation-group: indices.list_tier_status
+      tags:
+        - Index
+      x-version-added: '3.7'
+      description: |-
+        Lists the in-progress tiering operations in the cluster.
+        This is an experimental API. It requires the `opensearch.experimental.feature.writable_warm_index.enabled` feature flag.
+      parameters:
+        - $ref: '#/components/parameters/indices.list_tier_status___query.format'
+        - $ref: '#/components/parameters/indices.list_tier_status___query.h'
+        - $ref: '#/components/parameters/indices.list_tier_status___query.help'
+        - $ref: '#/components/parameters/indices.list_tier_status___query.s'
+        - $ref: '#/components/parameters/indices.list_tier_status___query.target'
+        - $ref: '#/components/parameters/indices.list_tier_status___query.v'
+        - $ref: '#/components/parameters/_global___query.pretty'
+        - $ref: '#/components/parameters/_global___query.human'
+        - $ref: '#/components/parameters/_global___query.error_trace'
+        - $ref: '#/components/parameters/_global___query.source'
+        - $ref: '#/components/parameters/_global___query.filter_path'
+      responses:
+        '200':
+          $ref: '#/components/responses/indices.list_tier_status___200'
+        '400':
+          $ref: '#/components/responses/indices.list_tier_status___400'
   /_update_by_query/{task_id}/_rethrottle:
     post:
       operationId: update_by_query_rethrottle.0
@@ -17890,6 +17941,95 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/termvectors___200'
+  /{index}/_tier:
+    get:
+      operationId: indices.get_tier_status.0
+      x-operation-group: indices.get_tier_status
+      tags:
+        - Index
+      x-version-added: '3.7'
+      description: |-
+        Returns the tiering status of an index.
+        This is an experimental API. It requires the `opensearch.experimental.feature.writable_warm_index.enabled` feature flag.
+      parameters:
+        - $ref: '#/components/parameters/indices.get_tier_status___path.index'
+        - $ref: '#/components/parameters/indices.get_tier_status___query.detailed'
+        - $ref: '#/components/parameters/_global___query.pretty'
+        - $ref: '#/components/parameters/_global___query.human'
+        - $ref: '#/components/parameters/_global___query.error_trace'
+        - $ref: '#/components/parameters/_global___query.source'
+        - $ref: '#/components/parameters/_global___query.filter_path'
+      responses:
+        '200':
+          $ref: '#/components/responses/indices.get_tier_status___200'
+        '400':
+          $ref: '#/components/responses/indices.get_tier_status___400'
+  /{index}/_tier/hot:
+    post:
+      operationId: indices.tier_hot.0
+      x-operation-group: indices.tier_hot
+      tags:
+        - Index
+      x-version-added: '3.7'
+      description: |-
+        Moves an index from the warm tier to the hot tier.
+        This is an experimental API. It requires the `opensearch.experimental.feature.writable_warm_index.enabled` feature flag.
+      parameters:
+        - $ref: '#/components/parameters/indices.tier_hot___path.index'
+        - $ref: '#/components/parameters/indices.tier_hot___query.cluster_manager_timeout'
+        - $ref: '#/components/parameters/indices.tier_hot___query.timeout'
+        - $ref: '#/components/parameters/_global___query.pretty'
+        - $ref: '#/components/parameters/_global___query.human'
+        - $ref: '#/components/parameters/_global___query.error_trace'
+        - $ref: '#/components/parameters/_global___query.source'
+        - $ref: '#/components/parameters/_global___query.filter_path'
+      responses:
+        '200':
+          $ref: '#/components/responses/indices.tier_hot___200'
+        '400':
+          $ref: '#/components/responses/indices.tier_hot___400'
+        '429':
+          $ref: '#/components/responses/indices.tier_hot___429'
+        '500':
+          $ref: '#/components/responses/indices.tier_hot___500'
+  /{index}/_tier/warm:
+    post:
+      operationId: indices.tier_warm.0
+      x-operation-group: indices.tier_warm
+      tags:
+        - Index
+      x-version-added: '2.16'
+      description: |-
+        Moves an index from the hot tier to the warm tier.
+        This is an experimental API. It requires the `opensearch.experimental.feature.tiered_remote_index.enabled` feature flag in versions 2.16 to 2.19, and the `opensearch.experimental.feature.writable_warm_index.enabled` feature flag in version 3.0 and later.
+        In versions 2.16 to 3.0, the request only validates the indexes: it responds when no index matches or every index is rejected, and doesn't respond if it accepts an index.
+        Not available in versions 3.1 to 3.6.
+        Starting with version 3.7, the request accepts exactly one index.
+      parameters:
+        - $ref: '#/components/parameters/indices.tier_warm___path.index'
+        - $ref: '#/components/parameters/indices.tier_warm___query.allow_no_indices'
+        - $ref: '#/components/parameters/indices.tier_warm___query.cluster_manager_timeout'
+        - $ref: '#/components/parameters/indices.tier_warm___query.expand_wildcards'
+        - $ref: '#/components/parameters/indices.tier_warm___query.ignore_throttled'
+        - $ref: '#/components/parameters/indices.tier_warm___query.ignore_unavailable'
+        - $ref: '#/components/parameters/indices.tier_warm___query.timeout'
+        - $ref: '#/components/parameters/indices.tier_warm___query.wait_for_completion'
+        - $ref: '#/components/parameters/_global___query.pretty'
+        - $ref: '#/components/parameters/_global___query.human'
+        - $ref: '#/components/parameters/_global___query.error_trace'
+        - $ref: '#/components/parameters/_global___query.source'
+        - $ref: '#/components/parameters/_global___query.filter_path'
+      responses:
+        '200':
+          $ref: '#/components/responses/indices.tier_warm___200'
+        '400':
+          $ref: '#/components/responses/indices.tier_warm___400'
+        '404':
+          $ref: '#/components/responses/indices.tier_warm___404'
+        '429':
+          $ref: '#/components/responses/indices.tier_warm___429'
+        '500':
+          $ref: '#/components/responses/indices.tier_warm___500'
   /{index}/_update_by_query:
     post:
       operationId: update_by_query.0
@@ -26854,6 +26994,22 @@ components:
       style: form
       x-version-deprecated: '2.0'
       x-deprecation-message: To promote inclusive language, use `cluster_manager_timeout` instead.
+    indices.get_tier_status___path.index:
+      in: path
+      name: index
+      description: The name of the index.
+      required: true
+      schema:
+        $ref: '#/components/schemas/_common___IndexName'
+      style: simple
+    indices.get_tier_status___query.detailed:
+      in: query
+      name: detailed
+      description: When `true`, includes the shards that are relocating (`shard_relocation_status`) in the response.
+      schema:
+        type: boolean
+        default: false
+      style: form
     indices.get_upgrade___path.index:
       name: index
       in: path
@@ -26965,6 +27121,56 @@ components:
       style: form
       x-version-deprecated: '2.0'
       x-deprecation-message: To promote inclusive language, use `cluster_manager_timeout` instead.
+    indices.list_tier_status___query.format:
+      in: query
+      name: format
+      description: A short version of the `Accept` header, such as `json` or `yaml`.
+      schema:
+        $ref: '#/components/schemas/cat._common___ResponseFormat'
+      style: form
+    indices.list_tier_status___query.h:
+      in: query
+      name: h
+      description: A comma-separated list of column names to display.
+      schema:
+        type: array
+        items:
+          type: string
+      explode: true
+      style: form
+    indices.list_tier_status___query.help:
+      in: query
+      name: help
+      description: Returns help information.
+      schema:
+        type: boolean
+        default: false
+      style: form
+    indices.list_tier_status___query.s:
+      in: query
+      name: s
+      description: A comma-separated list of column names or column aliases to sort by.
+      schema:
+        type: array
+        items:
+          type: string
+      explode: true
+      style: form
+    indices.list_tier_status___query.target:
+      in: query
+      name: target
+      description: Lists only the tiering operations that move indexes to this tier. When omitted, lists tiering operations to all tiers.
+      schema:
+        $ref: '#/components/schemas/indices.list_tier_status___TieringTargetTierFilter'
+      style: form
+    indices.list_tier_status___query.v:
+      in: query
+      name: v
+      description: Enables verbose mode, which displays column headers.
+      schema:
+        type: boolean
+        default: false
+      style: form
     indices.modify_data_stream___query.cluster_manager_timeout:
       name: cluster_manager_timeout
       in: query
@@ -27968,6 +28174,124 @@ components:
       schema:
         type: boolean
       style: form
+    indices.tier_cancel___path.index:
+      in: path
+      name: index
+      description: The name of the index whose tiering operation to cancel.
+      required: true
+      schema:
+        $ref: '#/components/schemas/_common___IndexName'
+      style: simple
+    indices.tier_cancel___query.cluster_manager_timeout:
+      in: query
+      name: cluster_manager_timeout
+      description: Operation timeout for connection to cluster-manager node.
+      schema:
+        $ref: '#/components/schemas/_common___Duration'
+      style: form
+    indices.tier_cancel___query.timeout:
+      in: query
+      name: timeout
+      description: |-
+        Period to wait for a response.
+        If no response is received before the timeout expires, the request fails and returns an error.
+      schema:
+        $ref: '#/components/schemas/_common___Duration'
+      style: form
+    indices.tier_hot___path.index:
+      in: path
+      name: index
+      description: The name of the index to move to the hot tier.
+      required: true
+      schema:
+        $ref: '#/components/schemas/_common___IndexName'
+      style: simple
+    indices.tier_hot___query.cluster_manager_timeout:
+      in: query
+      name: cluster_manager_timeout
+      description: Operation timeout for connection to cluster-manager node.
+      schema:
+        $ref: '#/components/schemas/_common___Duration'
+      style: form
+    indices.tier_hot___query.timeout:
+      in: query
+      name: timeout
+      description: Accepted for compatibility but has no effect. Use `cluster_manager_timeout` to limit how long the request waits for the cluster state update.
+      schema:
+        $ref: '#/components/schemas/_common___Duration'
+      style: form
+    indices.tier_warm___path.index:
+      in: path
+      name: index
+      description: |-
+        A comma-separated list or wildcard expression of index names to move to the warm tier.
+        Starting with version 3.7, exactly one index name is accepted.
+      required: true
+      schema:
+        $ref: '#/components/schemas/_common___Indices'
+      style: simple
+    indices.tier_warm___query.allow_no_indices:
+      in: query
+      name: allow_no_indices
+      description: |-
+        If `false`, the request returns an error if any wildcard expression, index alias, or `_all` value targets only missing or closed indexes.
+        This behavior applies even if the request targets other open indexes.
+      schema:
+        type: boolean
+        default: false
+      style: form
+      x-version-removed: '3.1'
+    indices.tier_warm___query.cluster_manager_timeout:
+      in: query
+      name: cluster_manager_timeout
+      description: Operation timeout for connection to cluster-manager node.
+      schema:
+        $ref: '#/components/schemas/_common___Duration'
+      style: form
+    indices.tier_warm___query.expand_wildcards:
+      in: query
+      name: expand_wildcards
+      description: |-
+        Type of index that wildcard patterns can match.
+        Supports comma-separated values, such as `open,hidden`.
+      schema:
+        $ref: '#/components/schemas/_common___ExpandWildcards'
+        default: open
+      style: form
+      x-version-removed: '3.1'
+    indices.tier_warm___query.ignore_throttled:
+      in: query
+      name: ignore_throttled
+      description: If `true`, concrete, expanded or aliased indexes are ignored when frozen.
+      schema:
+        type: boolean
+      style: form
+      x-version-removed: '3.1'
+    indices.tier_warm___query.ignore_unavailable:
+      in: query
+      name: ignore_unavailable
+      description: If `false`, the request returns an error if it targets a missing or closed index.
+      schema:
+        type: boolean
+        default: false
+      style: form
+      x-version-removed: '3.1'
+    indices.tier_warm___query.timeout:
+      in: query
+      name: timeout
+      description: Accepted for compatibility but has no effect. Use `cluster_manager_timeout` to limit how long the request waits for the cluster state update.
+      schema:
+        $ref: '#/components/schemas/_common___Duration'
+      style: form
+    indices.tier_warm___query.wait_for_completion:
+      in: query
+      name: wait_for_completion
+      description: Accepted but has no effect, because these versions only validate the request.
+      schema:
+        type: boolean
+        default: false
+      style: form
+      x-version-removed: '3.1'
     indices.update_aliases___query.cluster_manager_timeout:
       name: cluster_manager_timeout
       in: query
@@ -37406,7 +37730,7 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/security._common___ActionGroup'
+            $ref: '#/components/schemas/security._common___CreateActionGroupParams'
       required: true
     security.create_action_groups:
       content:
@@ -37416,7 +37740,7 @@ components:
             description: A non-empty object mapping action group names to complete action group definitions.
             minProperties: 1
             additionalProperties:
-              $ref: '#/components/schemas/security._common___ActionGroup'
+              $ref: '#/components/schemas/security._common___CreateActionGroupParams'
       required: true
     security.create_allowlist:
       content:
@@ -37428,7 +37752,7 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/security._common___Role'
+            $ref: '#/components/schemas/security._common___CreateRoleParams'
       required: true
     security.create_role_mapping:
       content:
@@ -37462,13 +37786,13 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/security._common___User'
+            $ref: '#/components/schemas/security._common___CreateUserParams'
       required: true
     security.create_user_legacy:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/security._common___User'
+            $ref: '#/components/schemas/security._common___CreateUserParams'
       required: true
     security.generate_obo_token:
       content:
@@ -39670,6 +39994,23 @@ components:
             additionalProperties:
               $ref: '#/components/schemas/indices._common___TemplateMapping'
       description: ''
+    indices.get_tier_status___200:
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              tiering_status:
+                $ref: '#/components/schemas/indices.get_tier_status___TieringStatus'
+            required:
+              - tiering_status
+      description: ''
+    indices.get_tier_status___400:
+      description: Bad request error, for example when the index is not being tiered.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/_common___ErrorResponseBase'
     indices.get_upgrade___200:
       content:
         application/json:
@@ -39684,6 +40025,23 @@ components:
             additionalProperties:
               $ref: '#/components/schemas/indices._common___IndexState'
       description: ''
+    indices.list_tier_status___200:
+      content:
+        text/plain:
+          schema:
+            type: string
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/indices.list_tier_status___TieringStatusRecord'
+      description: ''
+    indices.list_tier_status___400:
+      description: Bad request error, for example when the target tier is not valid.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/_common___ErrorResponseBase'
     indices.modify_data_stream___200:
       content:
         application/json:
@@ -39939,6 +40297,75 @@ components:
           schema:
             $ref: '#/components/schemas/indices.synced_flush___SyncedFlushResponse'
       description: ''
+    indices.tier_cancel___200:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/_common___AcknowledgedResponseBase'
+      description: ''
+    indices.tier_cancel___400:
+      description: Bad request error, for example when the index is not being tiered.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/_common___ErrorResponseBase'
+    indices.tier_hot___200:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/_common___AcknowledgedResponseBase'
+      description: ''
+    indices.tier_hot___400:
+      description: Bad request error, for example when the index is not in the warm tier or the hot tier lacks capacity.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/_common___ErrorResponseBase'
+    indices.tier_hot___429:
+      description: Too many requests error, returned when the cluster is already running the maximum number of concurrent tiering operations.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/_common___ErrorResponseBase'
+    indices.tier_hot___500:
+      description: Internal server error, for example when the index fails a tiering check that the server does not translate into a client error.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/_common___ErrorResponseBase'
+    indices.tier_warm___200:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/indices.tier_warm___TieringIndicesResponse'
+      description: ''
+    indices.tier_warm___400:
+      description: Bad request error, for example when the index is not in the hot tier or more than one index is specified.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/_common___ErrorResponseBase'
+    indices.tier_warm___404:
+      description: Index not found error. Versions 3.7 and later return a 400 error instead.
+      x-version-removed: '3.1'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/_common___ErrorResponseBase'
+    indices.tier_warm___429:
+      description: Too many requests error, returned when the cluster is already running the maximum number of concurrent tiering operations.
+      x-version-added: '3.7'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/_common___ErrorResponseBase'
+    indices.tier_warm___500:
+      description: Internal server error, for example when the index fails a tiering check that the server does not translate into a client error.
+      x-version-added: '3.7'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/_common___ErrorResponseBase'
     indices.update_aliases___200:
       content:
         application/json:
@@ -65090,6 +65517,12 @@ components:
         - mappings
         - order
         - settings
+    indices._common___TieringState:
+      description: The current state of a tiering operation.
+      type: string
+    indices._common___TieringTier:
+      description: A storage tier that a tiering operation moves an index between, such as `HOT` or `WARM`.
+      type: string
     indices._common___Translog:
       type: object
       description: The translog configuration.
@@ -65407,6 +65840,93 @@ components:
           $ref: '#/components/schemas/_common.mapping___TypeMapping'
       required:
         - mappings
+    indices.get_tier_status___TieringShardLevelStatus:
+      type: object
+      description: Shard-level counters of a tiering operation.
+      properties:
+        succeeded:
+          description: The number of shard copies that have completed tiering.
+          type: integer
+        running:
+          description: The number of shard copies that are tiering.
+          type: integer
+        pending:
+          description: The number of shard copies waiting to be tiered.
+          type: integer
+        total:
+          description: The total number of shard copies (primaries and replicas) of the index.
+          type: integer
+        shard_relocation_status:
+          description: The shards that are relocating. Returned only when `detailed` is `true` and at least one shard is relocating.
+          type: array
+          items:
+            $ref: '#/components/schemas/indices.get_tier_status___TieringShardRelocationStatus'
+      required:
+        - pending
+        - running
+        - succeeded
+        - total
+    indices.get_tier_status___TieringShardRelocationStatus:
+      type: object
+      properties:
+        source_shard_id:
+          description: The number of the shard being relocated.
+          type: integer
+        relocating_node_id:
+          description: The ID of the node that the shard is relocating to.
+          type: string
+      required:
+        - relocating_node_id
+        - source_shard_id
+    indices.get_tier_status___TieringStatus:
+      type: object
+      properties:
+        index:
+          description: The name of the index being tiered.
+          $ref: '#/components/schemas/_common___IndexName'
+        state:
+          description: The current state of the tiering operation.
+          $ref: '#/components/schemas/indices._common___TieringState'
+        source:
+          description: The tier the index is moving from.
+          $ref: '#/components/schemas/indices._common___TieringTier'
+        target:
+          description: The tier the index is moving to.
+          $ref: '#/components/schemas/indices._common___TieringTier'
+        start_time:
+          description: The time the tiering operation started.
+          $ref: '#/components/schemas/_common___EpochTimeUnitMillis'
+        shard_level_status:
+          description: The progress of the tiering operation across the index's shards.
+          $ref: '#/components/schemas/indices.get_tier_status___TieringShardLevelStatus'
+      required:
+        - index
+        - shard_level_status
+        - source
+        - start_time
+        - state
+        - target
+    indices.list_tier_status___TieringStatusRecord:
+      type: object
+      properties:
+        index:
+          description: The name of the index being tiered.
+          $ref: '#/components/schemas/_common___IndexName'
+        state:
+          description: The current state of the tiering operation.
+          $ref: '#/components/schemas/indices._common___TieringState'
+        source:
+          description: The tier the index is moving from.
+          $ref: '#/components/schemas/indices._common___TieringTier'
+        target:
+          description: The tier the index is moving to.
+          $ref: '#/components/schemas/indices._common___TieringTier'
+    indices.list_tier_status___TieringTargetTierFilter:
+      type: string
+      description: The tier to filter tiering operations by, matching the operations that move indexes to it.
+      enum:
+        - _hot
+        - _warm
     indices.modify_data_stream___Action:
       description: The action to perform on the backing indexes of a data stream.
       type: object
@@ -66343,6 +66863,32 @@ components:
       required:
         - reason
         - shard
+    indices.tier_warm___TieringFailedIndex:
+      type: object
+      properties:
+        index:
+          description: The name of the index that could not be tiered.
+          $ref: '#/components/schemas/_common___IndexName'
+        error:
+          description: The reason the index could not be tiered.
+          type: string
+      required:
+        - error
+        - index
+    indices.tier_warm___TieringIndicesResponse:
+      type: object
+      properties:
+        acknowledged:
+          description: In versions 2.16 to 3.0, `true` if no index matched the request and `false` if every matching index was rejected (a request that accepts an index doesn't respond). In version 3.7 and later, always `true`; a failure returns an error instead.
+          type: boolean
+        failed_indices:
+          description: The indexes that could not be tiered. Returned only in versions 2.16 to 3.0, where it is always present.
+          type: array
+          items:
+            $ref: '#/components/schemas/indices.tier_warm___TieringFailedIndex'
+          x-version-removed: '3.1'
+      required:
+        - acknowledged
     indices.update_aliases___Action:
       description: The action to perform on aliases.
       type: object
@@ -77055,22 +77601,12 @@ components:
           items:
             type: string
     security._common___ActionGroup:
-      type: object
-      properties:
-        reserved:
-          type: boolean
-        hidden:
-          type: boolean
-        allowed_actions:
-          type: array
-          items:
-            type: string
-        type:
-          type: string
-        description:
-          type: string
-        static:
-          type: boolean
+      allOf:
+        - $ref: '#/components/schemas/security._common___CreateActionGroupParams'
+        - type: object
+          properties:
+            static:
+              type: boolean
     security._common___ActionGroupsMap:
       type: object
       additionalProperties:
@@ -77327,6 +77863,23 @@ components:
           description: A list of configurations to upgrade.
           items:
             type: string
+    security._common___CreateActionGroupParams:
+      type: object
+      properties:
+        reserved:
+          type: boolean
+          description: Whether the action group is reserved. Only accepted from a super admin (admin certificate) or a REST API admin; otherwise rejected as an invalid key.
+        hidden:
+          type: boolean
+          description: Whether the action group is hidden. Only accepted from a super admin (admin certificate) or a REST API admin, on version 2.15 and later.
+        allowed_actions:
+          type: array
+          items:
+            type: string
+        type:
+          type: string
+        description:
+          type: string
     security._common___Created:
       type: object
       properties:
@@ -77337,11 +77890,59 @@ components:
         message:
           type: string
           description: The message returned as part of a `CREATED` response.
+    security._common___CreateRoleParams:
+      type: object
+      properties:
+        reserved:
+          type: boolean
+          description: Whether the role is reserved. Only accepted from a super admin (admin certificate) or a REST API admin; otherwise rejected as an invalid key.
+        hidden:
+          type: boolean
+          description: Whether the role is hidden. Only accepted from a super admin (admin certificate) or a REST API admin, on version 2.16 and later.
+        description:
+          type: string
+        cluster_permissions:
+          type: array
+          items:
+            type: string
+        index_permissions:
+          type: array
+          items:
+            $ref: '#/components/schemas/security._common___IndexPermission'
+        tenant_permissions:
+          type: array
+          items:
+            $ref: '#/components/schemas/security._common___TenantPermission'
     security._common___CreateTenantParams:
       type: object
       properties:
         description:
           type: string
+    security._common___CreateUserParams:
+      type: object
+      properties:
+        password:
+          type: string
+        hash:
+          type: string
+        reserved:
+          type: boolean
+          description: Whether the user is reserved. Only accepted from a super admin (admin certificate) or a REST API admin; otherwise rejected as an invalid key.
+        hidden:
+          type: boolean
+          description: Whether the user is hidden. Only accepted from a super admin (admin certificate) or a REST API admin, on version 2.16 and later.
+        backend_roles:
+          type: array
+          items:
+            type: string
+        attributes:
+          $ref: '#/components/schemas/security._common___UserAttributes'
+        description:
+          type: string
+        opendistro_security_roles:
+          type: array
+          items:
+            type: string
     security._common___DashboardsInfo:
       type: object
       properties:
@@ -77616,28 +78217,12 @@ components:
             items:
               type: string
     security._common___Role:
-      type: object
-      properties:
-        reserved:
-          type: boolean
-        hidden:
-          type: boolean
-        description:
-          type: string
-        cluster_permissions:
-          type: array
-          items:
-            type: string
-        index_permissions:
-          type: array
-          items:
-            $ref: '#/components/schemas/security._common___IndexPermission'
-        tenant_permissions:
-          type: array
-          items:
-            $ref: '#/components/schemas/security._common___TenantPermission'
-        static:
-          type: boolean
+      allOf:
+        - $ref: '#/components/schemas/security._common___CreateRoleParams'
+        - type: object
+          properties:
+            static:
+              type: boolean
     security._common___RoleMapping:
       type: object
       properties:
@@ -77819,30 +78404,12 @@ components:
               items:
                 type: string
     security._common___User:
-      type: object
-      properties:
-        password:
-          type: string
-        hash:
-          type: string
-        reserved:
-          type: boolean
-        hidden:
-          type: boolean
-        backend_roles:
-          type: array
-          items:
-            type: string
-        attributes:
-          $ref: '#/components/schemas/security._common___UserAttributes'
-        description:
-          type: string
-        opendistro_security_roles:
-          type: array
-          items:
-            type: string
-        static:
-          type: boolean
+      allOf:
+        - $ref: '#/components/schemas/security._common___CreateUserParams'
+        - type: object
+          properties:
+            static:
+              type: boolean
     security._common___UserAttributes:
       type: object
       additionalProperties:
