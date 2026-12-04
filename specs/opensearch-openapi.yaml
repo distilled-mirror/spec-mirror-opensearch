@@ -51246,6 +51246,14 @@ components:
               type: string
               enum:
                 - hyphenation_decompounder
+            no_overlapping_matches:
+              description: If `true`, subwords that overlap with another subword are not emitted.
+              $ref: '#/components/schemas/_common___StringifiedBoolean'
+              x-version-added: '2.17'
+            no_sub_matches:
+              description: If `true`, subwords that are contained in a longer subword are not emitted.
+              $ref: '#/components/schemas/_common___StringifiedBoolean'
+              x-version-added: '2.17'
           required:
             - type
     _common.analysis___IcuAnalyzer:
@@ -59305,6 +59313,16 @@ components:
           type: array
           items:
             type: string
+        search_pipeline:
+          description: |-
+            The search pipeline to apply to the search.
+            Asynchronous search applies only an inline pipeline definition; a stored pipeline name is accepted but ignored.
+          $ref: '#/components/schemas/search_pipeline._common___SearchPipelineRef'
+          x-version-added: '2.9'
+        verbose_pipeline:
+          description: Enables or disables verbose mode for the search pipeline. Requires an inline `search_pipeline` definition.
+          type: boolean
+          x-version-added: '3.0'
       description: The search definition using the Query DSL.
     asynchronous_search._common___StatsResponse:
       allOf:
