@@ -64603,6 +64603,9 @@ components:
           $ref: '#/components/schemas/indices._common___IndexRoutingRebalance'
     indices._common___IndexRoutingAllocation:
       description: The configuration for shard allocation.
+      allOf:
+        - $ref: '#/components/schemas/indices._common___IndexRoutingAllocationBase'
+    indices._common___IndexRoutingAllocationBase:
       type: object
       properties:
         enable:
@@ -73021,7 +73024,7 @@ components:
     nodes.info___NodeInfoSettingsClusterRoutingAllocation:
       description: The cluster-level shard allocation configuration.
       allOf:
-        - $ref: '#/components/schemas/indices._common___IndexRoutingAllocation'
+        - $ref: '#/components/schemas/indices._common___IndexRoutingAllocationBase'
         - type: object
           properties:
             awareness:
