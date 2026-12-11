@@ -10417,6 +10417,68 @@ paths:
         - $ref: '#/components/parameters/_global___query.error_trace'
         - $ref: '#/components/parameters/_global___query.source'
         - $ref: '#/components/parameters/_global___query.filter_path'
+  /_plugins/_security/api/apitokens:
+    get:
+      operationId: security.get_api_keys.0
+      x-operation-group: security.get_api_keys
+      tags:
+        - Security
+      x-version-added: '3.7'
+      x-distributions-excluded:
+        - amazon-managed
+        - amazon-serverless
+      description: Returns all API keys, including active, expired, and revoked keys.
+      responses:
+        '200':
+          $ref: '#/components/responses/security.get_api_keys___200'
+      parameters:
+        - $ref: '#/components/parameters/_global___query.pretty'
+        - $ref: '#/components/parameters/_global___query.human'
+        - $ref: '#/components/parameters/_global___query.error_trace'
+        - $ref: '#/components/parameters/_global___query.source'
+        - $ref: '#/components/parameters/_global___query.filter_path'
+    post:
+      operationId: security.create_api_key.0
+      x-operation-group: security.create_api_key
+      tags:
+        - Security
+      x-version-added: '3.7'
+      x-distributions-excluded:
+        - amazon-managed
+        - amazon-serverless
+      description: Creates a new API key with the specified permissions and duration.
+      requestBody:
+        $ref: '#/components/requestBodies/security.create_api_key'
+      responses:
+        '200':
+          $ref: '#/components/responses/security.create_api_key___200'
+      parameters:
+        - $ref: '#/components/parameters/_global___query.pretty'
+        - $ref: '#/components/parameters/_global___query.human'
+        - $ref: '#/components/parameters/_global___query.error_trace'
+        - $ref: '#/components/parameters/_global___query.source'
+        - $ref: '#/components/parameters/_global___query.filter_path'
+  /_plugins/_security/api/apitokens/{id}:
+    delete:
+      operationId: security.delete_api_key.0
+      x-operation-group: security.delete_api_key
+      tags:
+        - Security
+      x-version-added: '3.7'
+      x-distributions-excluded:
+        - amazon-managed
+        - amazon-serverless
+      description: Revokes an API key, making it immediately unusable for authentication.
+      parameters:
+        - $ref: '#/components/parameters/security.delete_api_key___path.id'
+        - $ref: '#/components/parameters/_global___query.pretty'
+        - $ref: '#/components/parameters/_global___query.human'
+        - $ref: '#/components/parameters/_global___query.error_trace'
+        - $ref: '#/components/parameters/_global___query.source'
+        - $ref: '#/components/parameters/_global___query.filter_path'
+      responses:
+        '200':
+          $ref: '#/components/responses/security.delete_api_key___200'
   /_plugins/_security/api/audit:
     get:
       operationId: security.get_audit_configuration.0
@@ -33310,6 +33372,13 @@ components:
       schema:
         type: string
       required: true
+    security.delete_api_key___path.id:
+      name: id
+      in: path
+      description: The unique identifier of the API key to revoke.
+      schema:
+        type: string
+      required: true
     security.delete_distinguished_name___path.cluster_name:
       name: cluster_name
       in: path
@@ -35878,6 +35947,11 @@ components:
               date_detection:
                 description: Controls whether dynamic date detection is enabled.
                 type: boolean
+              derived:
+                x-version-added: '2.15'
+                type: object
+                additionalProperties:
+                  $ref: '#/components/schemas/_common___DerivedField'
               dynamic:
                 $ref: '#/components/schemas/_common.mapping___DynamicMapping'
               dynamic_date_formats:
@@ -37618,8 +37692,8 @@ components:
                 items:
                   type: string
               derived:
-                type: object
                 x-version-added: '2.14'
+                type: object
                 additionalProperties:
                   $ref: '#/components/schemas/_common___DerivedField'
             description: The search definition using the Query DSL
@@ -37771,6 +37845,12 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/security._common___AllowListConfig'
+      required: true
+    security.create_api_key:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/security._common___ApiKeyCreateRequest'
       required: true
     security.create_role:
       content:
@@ -42772,6 +42852,12 @@ components:
           schema:
             $ref: '#/components/schemas/security._common___Error'
       description: ''
+    security.create_api_key___200:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/security._common___ApiKeyCreateResponse'
+      description: ''
     security.create_role_mapping___200:
       content:
         application/json:
@@ -42886,6 +42972,12 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/security._common___Ok'
+      description: ''
+    security.delete_api_key___200:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/security._common___ApiKeyRevokeResponse'
       description: ''
     security.delete_distinguished_name___200:
       content:
@@ -43036,6 +43128,12 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/security._common___Error'
+      description: ''
+    security.get_api_keys___200:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/security._common___ApiKeyListResponse'
       description: ''
     security.get_audit_configuration___200:
       content:
@@ -44297,6 +44395,22 @@ components:
       enum:
         - PERMANENT
         - TRANSIENT
+    _common___CloseShardFailure:
+      description: Represents a failure to close a specific shard. Used in `CloseShardResult`.
+      type: object
+      properties:
+        shard:
+          type: integer
+        index:
+          $ref: '#/components/schemas/_common___IndexName'
+        node:
+          type: string
+        status:
+          type: string
+        reason:
+          $ref: '#/components/schemas/_common___ErrorCause'
+      required:
+        - reason
     _common___ClusterStatistics:
       type: object
       properties:
@@ -44387,26 +44501,48 @@ components:
         - $ref: '#/components/schemas/_common___EpochTimeUnitMillis'
       x-union-kind: scalar
     _common___DerivedField:
+      x-version-added: '2.15'
       type: object
-      properties:
-        name:
-          type: string
-        type:
-          type: string
-        script:
-          $ref: '#/components/schemas/_common___Script'
-        prefilter_field:
-          type: string
-        properties:
-          type: object
-        ignore_malformed:
-          type: boolean
-        format:
-          type: string
       required:
-        - name
         - script
         - type
+      properties:
+        script:
+          $ref: '#/components/schemas/_common___Script'
+        format:
+          x-version-added: '2.15'
+          description: The date format used to parse `date` derived field values.
+          type: string
+        type:
+          $ref: '#/components/schemas/_common___DerivedFieldType'
+        ignore_malformed:
+          x-version-added: '2.15'
+          description: Whether to ignore malformed values produced by the script instead of failing the query.
+          type: boolean
+        prefilter_field:
+          x-version-added: '2.15'
+          description: An indexed `text` field used to prefilter documents before the script runs.
+          type: string
+        properties:
+          x-version-added: '2.15'
+          description: Types of the sub-fields of an `object` derived field, keyed by sub-field name.
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/_common___DerivedFieldType'
+    _common___DerivedFieldType:
+      x-version-added: '2.15'
+      type: string
+      enum:
+        - boolean
+        - date
+        - double
+        - float
+        - geo_point
+        - ip
+        - keyword
+        - long
+        - object
+        - text
     _common___DFIIndependenceMeasure:
       oneOf:
         - type: string
@@ -46571,24 +46707,27 @@ components:
       format: int64
       description: The sequence number of the document.
     _common___ShardFailure:
+      description: Represents a failure to write to a specific shard. Used in `ShardInfo`.
       type: object
       properties:
-        index:
+        _index:
           $ref: '#/components/schemas/_common___IndexName'
-        node:
-          type: string
+        _node:
+          type:
+            - 'null'
+            - string
         reason:
           $ref: '#/components/schemas/_common___ErrorCause'
-        shard:
+        _shard:
           type: integer
         status:
           type: string
         primary:
           type: boolean
       required:
+        - _shard
         - primary
         - reason
-        - shard
     _common___ShardInfo:
       type: object
       properties:
@@ -47182,7 +47321,7 @@ components:
         _seq_no:
           $ref: '#/components/schemas/_common___SequenceNumber'
         _shards:
-          $ref: '#/components/schemas/_common___ShardStatistics'
+          $ref: '#/components/schemas/_common___ShardInfo'
         _version:
           $ref: '#/components/schemas/_common___VersionNumber'
         forced_refresh:
@@ -53988,6 +54127,11 @@ components:
           $ref: '#/components/schemas/_common.mapping___AllField'
         date_detection:
           type: boolean
+        derived:
+          x-version-added: '2.15'
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/_common___DerivedField'
         dynamic:
           $ref: '#/components/schemas/_common.mapping___DynamicMapping'
         dynamic_date_formats:
@@ -56870,6 +57014,11 @@ components:
           $ref: '#/components/schemas/_core.search___FieldCollapse'
         query:
           $ref: '#/components/schemas/_common.query_dsl___QueryContainer'
+        derived:
+          x-version-added: '2.15'
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/_common___DerivedField'
         explain:
           description: When `true`, returns detailed information about score computation as part of a hit.
           type: boolean
@@ -66095,7 +66244,7 @@ components:
           type: array
           description: The list of failures that occurred while closing shards.
           items:
-            $ref: '#/components/schemas/_common___ShardFailure'
+            $ref: '#/components/schemas/_common___CloseShardFailure'
       required:
         - failures
     indices.get_alias___IndexAliases:
@@ -78006,6 +78155,84 @@ components:
             type: array
             items:
               type: string
+    security._common___ApiKey:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        iat:
+          type: integer
+          format: int64
+        expires_at:
+          type: integer
+          format: int64
+        cluster_permissions:
+          type: array
+          items:
+            type: string
+        index_permissions:
+          type: array
+          items:
+            $ref: '#/components/schemas/security._common___ApiKeyIndexPermission'
+        revoked_at:
+          type: integer
+          format: int64
+        created_by:
+          type: string
+    security._common___ApiKeyCreateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          description: A unique name for the API key.
+        cluster_permissions:
+          type: array
+          items:
+            type: string
+        index_permissions:
+          type: array
+          items:
+            $ref: '#/components/schemas/security._common___ApiKeyIndexPermission'
+        duration_seconds:
+          type: integer
+          format: int64
+          description: Duration in seconds until the key expires.
+      required:
+        - name
+    security._common___ApiKeyCreateResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          description: The unique identifier for the key (used for revocation).
+        token:
+          type: string
+          description: The plaintext API key. Only returned once at creation time.
+    security._common___ApiKeyIndexPermission:
+      type: object
+      properties:
+        index_pattern:
+          type: array
+          items:
+            type: string
+        allowed_actions:
+          type: array
+          items:
+            type: string
+      required:
+        - allowed_actions
+        - index_pattern
+    security._common___ApiKeyListResponse:
+      type: array
+      items:
+        $ref: '#/components/schemas/security._common___ApiKey'
+    security._common___ApiKeyRevokeResponse:
+      type: object
+      properties:
+        message:
+          type: string
     security._common___ApiTokensConfig:
       type: object
       properties:
