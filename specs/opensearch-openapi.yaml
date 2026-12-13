@@ -40738,7 +40738,18 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/_common___ShardsOperationResponseBase'
+            allOf:
+              - $ref: '#/components/schemas/_common___ShardsOperationResponseBase'
+              - type: object
+                properties:
+                  indices:
+                    description: |-
+                      Per-index warmup details, keyed by index name. Present when at least one
+                      targeted index produced a shard result.
+                    type: object
+                    x-version-added: 3.11.0
+                    additionalProperties:
+                      $ref: '#/components/schemas/knn._common___KnnWarmupIndexStats'
       description: ''
     list.help___200:
       content:
@@ -48319,14 +48330,20 @@ components:
         geotile_grid:
           $ref: '#/components/schemas/_common.aggregations___CompositeGeoTileGridAggregationSource'
     _common.aggregations___CompositeBucket:
-      allOf:
-        - $ref: '#/components/schemas/_common.aggregations___MultiBucketBase'
-        - type: object
-          properties:
-            key:
-              $ref: '#/components/schemas/_common.aggregations___CompositeAggregateKey'
-          required:
-            - key
+      type: object
+      properties:
+        key:
+          $ref: '#/components/schemas/_common.aggregations___CompositeAggregateKey'
+        doc_count:
+          type: integer
+          format: int64
+      additionalProperties:
+        title: aggregations
+        description: Nested aggregations.
+        $ref: '#/components/schemas/_common.aggregations___Aggregate'
+      required:
+        - doc_count
+        - key
     _common.aggregations___CompositeDateHistogramAggregationSource:
       allOf:
         - $ref: '#/components/schemas/_common.aggregations___CompositeValuesSource'
@@ -48338,6 +48355,18 @@ components:
               $ref: '#/components/schemas/_common___DurationLarge'
             fixed_interval:
               $ref: '#/components/schemas/_common___DurationLarge'
+            interval:
+              description: |-
+                Deprecated. Parsed as a calendar interval if possible, otherwise as a fixed interval.
+                A number is interpreted as a fixed interval in milliseconds.
+              oneOf:
+                - $ref: '#/components/schemas/_common___DurationLarge'
+                - type: integer
+                  format: int64
+              deprecated: true
+              x-version-deprecated: '1.0'
+              x-deprecation-message: Use `calendar_interval` or `fixed_interval` instead.
+              x-union-kind: scalar
             offset:
               $ref: '#/components/schemas/_common___Duration'
             time_zone:
@@ -69708,6 +69737,58 @@ components:
         - training_memory_usage
         - training_memory_usage_percentage
         - training_requests
+    knn._common___KnnWarmupIndexStats:
+      description: |-
+        Warmup result for one index. `skip_reasons` is returned only when at least one of the
+        index's shards was skipped. `skipped_fields` lists the k-NN fields that were not loaded,
+        including on a mixed-engine index whose warmup itself ran.
+      type: object
+      properties:
+        _shards:
+          description: Shard counts for this index. `skipped` is a subset of `successful`.
+          $ref: '#/components/schemas/knn._common___KnnWarmupShardCounts'
+        skip_reasons:
+          description: Distinct reasons this index's shards were skipped.
+          type: array
+          x-version-added: 3.11.0
+          items:
+            $ref: '#/components/schemas/knn._common___KnnWarmupSkipReason'
+        skipped_fields:
+          description: |-
+            Names of the k-NN fields that were not loaded. An engine that does not create custom
+            segment files, currently Lucene, has nothing to load off-heap.
+          type: array
+          x-version-added: 3.11.0
+          items:
+            type: string
+    knn._common___KnnWarmupShardCounts:
+      description: Shard counts for one index's warmup. `skipped` is a subset of `successful`.
+      type: object
+      properties:
+        total:
+          $ref: '#/components/schemas/_common___uint'
+        successful:
+          $ref: '#/components/schemas/_common___uint'
+        skipped:
+          $ref: '#/components/schemas/_common___uint'
+        failed:
+          $ref: '#/components/schemas/_common___uint'
+      required:
+        - failed
+        - skipped
+        - successful
+        - total
+    knn._common___KnnWarmupSkipReason:
+      description: |-
+        Why a shard's warmup was skipped.
+        - `warm_tier_index`: the shard belongs to a warm-tier index. Loading graphs into native memory is skipped because the data is fetched on demand from remote storage.
+        - `no_off_heap_warmup`: no k-NN field uses an engine that creates custom segment files, so there is nothing to load off-heap. Currently this means every field uses the Lucene engine.
+        - `unknown`: the reason was not recognized, for example a reason written by a newer node during a rolling upgrade.
+      type: string
+      enum:
+        - no_off_heap_warmup
+        - unknown
+        - warm_tier_index
     knn._common___ModelResponse:
       type: object
       properties:
