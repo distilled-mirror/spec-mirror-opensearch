@@ -2446,6 +2446,8 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/cluster.exists_component_template___200'
+        '404':
+          $ref: '#/components/responses/cluster.exists_component_template___404'
     post:
       operationId: cluster.put_component_template.0
       x-operation-group: cluster.put_component_template
@@ -3150,6 +3152,8 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/indices.exists_index_template___200'
+        '404':
+          $ref: '#/components/responses/indices.exists_index_template___404'
     post:
       operationId: indices.put_index_template.0
       x-operation-group: indices.put_index_template
@@ -14654,6 +14658,8 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/indices.exists_template___200'
+        '404':
+          $ref: '#/components/responses/indices.exists_template___404'
     post:
       operationId: indices.put_template.0
       x-operation-group: indices.put_template
@@ -39010,6 +39016,10 @@ components:
       content:
         application/json: {}
       description: ''
+    cluster.exists_component_template___404:
+      content:
+        application/json: {}
+      description: ''
     cluster.get_component_template___200:
       content:
         application/json:
@@ -39997,7 +40007,15 @@ components:
       content:
         application/json: {}
       description: ''
+    indices.exists_index_template___404:
+      content:
+        application/json: {}
+      description: ''
     indices.exists_template___200:
+      content:
+        application/json: {}
+      description: ''
+    indices.exists_template___404:
       content:
         application/json: {}
       description: ''
@@ -52594,6 +52612,10 @@ components:
               $ref: '#/components/schemas/_common.analysis___SynonymFormat'
             lenient:
               type: boolean
+            synonym_analyzer:
+              type: string
+              x-version-added: '2.19'
+              description: The name of the analyzer used to parse the synonym rules instead of the filter's own analysis chain. Built-in and plugin-provided analyzers are supported; analyzers defined in the index settings are supported starting with OpenSearch 3.6. An unresolved name falls back to the filter's analysis chain.
             synonyms:
               type: array
               items:
@@ -52621,6 +52643,10 @@ components:
               $ref: '#/components/schemas/_common.analysis___SynonymFormat'
             lenient:
               type: boolean
+            synonym_analyzer:
+              type: string
+              x-version-added: '2.19'
+              description: The name of the analyzer used to parse the synonym rules instead of the filter's own analysis chain. Built-in and plugin-provided analyzers are supported; analyzers defined in the index settings are supported starting with OpenSearch 3.6. An unresolved name falls back to the filter's analysis chain.
             synonyms:
               type: array
               items:
@@ -55124,6 +55150,9 @@ components:
             expand_nested_docs:
               type: boolean
               x-version-added: '2.19'
+            ignore_unmapped:
+              $ref: '#/components/schemas/_common.query_dsl___IgnoreUnmapped'
+              x-version-added: '2.11'
           required:
             - vector
     _common.query_dsl___KnnQueryRescore:
@@ -68070,6 +68099,9 @@ components:
           $ref: '#/components/schemas/ingest._common___UppercaseProcessor'
         urldecode:
           $ref: '#/components/schemas/ingest._common___UrlDecodeProcessor'
+        uri_parts:
+          $ref: '#/components/schemas/ingest._common___UriPartsProcessor'
+          x-version-added: '3.11'
         bytes:
           $ref: '#/components/schemas/ingest._common___BytesProcessor'
         dissect:
@@ -68080,6 +68112,9 @@ components:
           $ref: '#/components/schemas/ingest._common___PipelineProcessor'
         drop:
           $ref: '#/components/schemas/ingest._common___DropProcessor'
+        terminate:
+          $ref: '#/components/schemas/ingest._common___TerminateProcessor'
+          x-version-added: '3.11'
         circle:
           $ref: '#/components/schemas/ingest._common___CircleProcessor'
         text_embedding:
@@ -68196,6 +68231,10 @@ components:
             batch_size:
               type: integer
               format: int32
+            skip_existing:
+              description: Whether to skip generating sparse vectors when the target field already exists and the source text has not changed. Default is false.
+              type: boolean
+              x-version-added: '3.0'
           required:
             - field_map
             - model_id
@@ -68220,6 +68259,15 @@ components:
           required:
             - field
             - separator
+    ingest._common___TerminateProcessor:
+      description: |-
+        Ends the pipeline that it runs in: the processors that follow it in that pipeline are skipped, and the document is indexed as if the pipeline had finished.
+        Unlike `drop`, the document is not discarded, and unlike `fail`, this is not an error.
+        A pipeline that called this one with the `pipeline` processor carries on, and the `final_pipeline` of the index still runs.
+        Inside a `foreach` processor, the loop still finishes all its iterations before the pipeline ends.
+      allOf:
+        - $ref: '#/components/schemas/ingest._common___ProcessorBase'
+        - type: object
     ingest._common___TextChunkingProcessor:
       allOf:
         - $ref: '#/components/schemas/ingest._common___ProcessorBase'
@@ -68254,6 +68302,10 @@ components:
             batch_size:
               type: integer
               format: int32
+            skip_existing:
+              description: Whether to skip generating an embedding when the target field already exists and the source text has not changed. Default is false.
+              type: boolean
+              x-version-added: '3.0'
           required:
             - field_map
             - model_id
@@ -68269,6 +68321,10 @@ components:
               type: object
               additionalProperties:
                 type: string
+            skip_existing:
+              description: Whether to skip generating an embedding when the target field already exists and the mapped text and image fields have not changed. Default is false.
+              type: boolean
+              x-version-added: '3.0'
           required:
             - field_map
             - model_id
@@ -68298,6 +68354,37 @@ components:
               type: boolean
             target_field:
               $ref: '#/components/schemas/_common___Field'
+          required:
+            - field
+    ingest._common___UriPartsProcessor:
+      description: |-
+        Parses a URI and writes its parts to `target_field`: `original`, `scheme`, `domain`, `port`, `path`, `extension`, `query`, `fragment`, `user_info`, `username` and `password`.
+        A part that is absent or empty is omitted. `port` is an integer, every other part is a string, and for an IPv6 host `domain` keeps its brackets. `path`, `query`, `fragment`, `user_info`, `username` and `password` are not percent-decoded.
+      allOf:
+        - $ref: '#/components/schemas/ingest._common___ProcessorBase'
+        - type: object
+          properties:
+            field:
+              description: The field that contains the URI. The processor fails if the field is missing or `null` (unless `ignore_missing` is `true`), or if the value is not a string, is empty, is not a valid URI, is an opaque URI such as `mailto:`, or has a port above 65535.
+              $ref: '#/components/schemas/_common___Field'
+            ignore_missing:
+              description: If `true` and `field` does not exist or is `null`, the processor quietly exits without modifying the document.
+              type: boolean
+              default: false
+            keep_original:
+              description: If `true`, the processor copies the URI as it was given to `<target_field>.original`.
+              type: boolean
+              default: true
+            remove_if_successful:
+              description: |-
+                If `true`, the processor removes `field` after it parses the URI.
+                The pipeline cannot be created if `field` is the same as `target_field` or is nested in it.
+              type: boolean
+              default: false
+            target_field:
+              description: The field that receives the parts of the URI. The processor replaces an existing value of this field.
+              $ref: '#/components/schemas/_common___Field'
+              default: url
           required:
             - field
     ingest._common___UrlDecodeProcessor:
