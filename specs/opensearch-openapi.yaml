@@ -67125,6 +67125,11 @@ components:
         compound:
           type: boolean
           description: Whether the segment is compound.
+        sort:
+          description: The index sort fields for the segment, in sort priority order.
+          type: array
+          items:
+            $ref: '#/components/schemas/indices.segments___SegmentSortField'
         attributes:
           type: object
           description: The attributes of the segment.
@@ -67138,6 +67143,25 @@ components:
         - search
         - size_in_bytes
         - version
+    indices.segments___SegmentSortField:
+      description: The sort metadata for one field in the segment.
+      type: object
+      properties:
+        field:
+          description: The name of the sorted field.
+          type: string
+        mode:
+          description: Which value to use when a field has multiple values.
+          $ref: '#/components/schemas/indices._common___SegmentSortMode'
+        missing:
+          description: The string representation of the sort value used for missing fields.
+          type: string
+        reverse:
+          description: Whether the sort order is reversed.
+          type: boolean
+      required:
+        - field
+        - reverse
     indices.segments___ShardSegmentRouting:
       description: The routing information for a shard segment.
       type: object
